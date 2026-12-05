@@ -877,6 +877,14 @@ export default function App() {
   }, [authUser?.uid, authUser?.emailVerified]);
   const [section, setSection] = useState<Section>('overview');
   const [showRegistration, setShowRegistration] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin-register') !== '1' || !authUser || !isSuperAdmin(authUser)) return;
+    setShowRegistration(true);
+    params.delete('admin-register');
+    const remainingQuery = params.toString();
+    window.history.replaceState({}, '', window.location.pathname + (remainingQuery ? `?${remainingQuery}` : '') + window.location.hash);
+  }, [authUser]);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [query, setQuery] = useState('');
   const [toast, setToast] = useState('');
