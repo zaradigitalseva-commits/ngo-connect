@@ -891,7 +891,7 @@ function CsrRegistrationPage({ language, setLanguage }: { language: Language; se
         const credential = await signInWithPopup(auth, new GoogleAuthProvider());
         user = credential.user;
       }
-      if (!user.email || !user.email_verified) throw new Error(hi ? 'कृपया सत्यापित Google ईमेल से लॉगिन करें।' : 'Please sign in with a verified Google email.');
+      if (!user.email || !user.emailVerified) throw new Error(hi ? 'कृपया सत्यापित Google ईमेल से लॉगिन करें।' : 'Please sign in with a verified Google email.');
       const payload = Object.fromEntries(Object.entries(form).map(([key,value]) => [key, value.trim()]));
       await addDoc(collection(db, 'csrApplications'), {
         ...payload, ownerUid:user.uid, ownerEmail:user.email, status:'PENDING_REVIEW',
