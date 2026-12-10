@@ -3158,3 +3158,45 @@ input, select, textarea, button {
   transform: none !important;
   text-shadow: none !important;
 }
+
+
+/* FINAL GLOBAL FLAT-2D OVERRIDE: no raised, beveled, extruded or shadowed controls anywhere. */
+:where(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"],
+  a[class*="button"], a[class*="3d"], [class*="3d-button"], [class*="3d-btn"],
+  .public-state-toggle, .ngo-section-nav a, .nav-3d, .official-directory-button,
+  .site-scroll-top) {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+  translate: none !important;
+  filter: none !important;
+  outline-offset: 2px;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease !important;
+}
+:where(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"],
+  a[class*="button"], a[class*="3d"], [class*="3d-button"], [class*="3d-btn"],
+  .public-state-toggle, .ngo-section-nav a, .nav-3d, .official-directory-button,
+  .site-scroll-top):hover,
+:where(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"],
+  a[class*="button"], a[class*="3d"], [class*="3d-button"], [class*="3d-btn"],
+  .public-state-toggle, .ngo-section-nav a, .nav-3d, .official-directory-button,
+  .site-scroll-top):active,
+:where(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"],
+  a[class*="button"], a[class*="3d"], [class*="3d-button"], [class*="3d-btn"],
+  .public-state-toggle, .ngo-section-nav a, .nav-3d, .official-directory-button,
+  .site-scroll-top):focus {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+  translate: none !important;
+  filter: none !important;
+}
+:where(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"],
+  a[class*="button"], a[class*="3d"], [class*="3d-button"], [class*="3d-btn"],
+  .public-state-toggle, .ngo-section-nav a, .nav-3d, .official-directory-button)::before,
+:where(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"],
+  a[class*="button"], a[class*="3d"], [class*="3d-button"], [class*="3d-btn"],
+  .public-state-toggle, .ngo-section-nav a, .nav-3d, .official-directory-button)::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
