@@ -835,6 +835,27 @@ export default function App() {
     document.documentElement.lang = language;
     try { window.localStorage.setItem('ngo-connect-language', language); } catch { /* Storage may be unavailable. */ }
   }, [language]);
+
+  // One shared back-to-top control for every route and dashboard page.
+  useEffect(() => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'site-scroll-top';
+    button.textContent = '↑';
+    button.setAttribute('aria-label', 'Scroll to top');
+    button.title = 'Back to top';
+    button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    const updateVisibility = () => {
+      button.classList.toggle('site-scroll-top-visible', window.scrollY > 240);
+    };
+    document.body.appendChild(button);
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    updateVisibility();
+    return () => {
+      window.removeEventListener('scroll', updateVisibility);
+      button.remove();
+    };
+  }, []);
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [authError, setAuthError] = useState('');
 
