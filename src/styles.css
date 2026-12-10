@@ -3100,3 +3100,27 @@ input, select, textarea, button {
 @media(max-width:900px){
   .public-site:not(.ngo-directory-site) > .public-header > .public-nav { order:3; width:100%; justify-content:center; padding:7px 0 0; border-top:1px solid #e6efea; }
 }
+
+
+/* Consistent flat two-link navigation across every public page */
+.public-site > .public-header > .public-nav {
+  display:flex; align-items:center; justify-content:center; gap:clamp(12px,2vw,24px);
+  width:auto; min-width:0; overflow:visible; padding:0; border:0; border-radius:0;
+  background:transparent; box-shadow:none;
+}
+.public-site > .public-header > .public-nav > a {
+  display:inline-flex; align-items:center; justify-content:center; min-height:36px;
+  padding:0 5px; border:0; border-radius:0; background:transparent; color:#355b53;
+  font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap;
+  box-shadow:none; transform:none; text-shadow:none; transition:color .15s ease;
+}
+.public-site > .public-header > .public-nav > a:hover,
+.public-site > .public-header > .public-nav > a:active {
+  color:#0f8274; background:transparent; box-shadow:none; transform:none; filter:none;
+}
+@media(max-width:900px) {
+  .public-site > .public-header > .public-nav {
+    order:3; width:100%; justify-content:center; padding:7px 0 0;
+    border-top:1px solid rgba(148,163,184,.25);
+  }
+}
