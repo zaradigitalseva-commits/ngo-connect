@@ -826,6 +826,122 @@ function CsrFundingArticlePage({ language, setLanguage }: { language: Language; 
   </div>;
 }
 
+
+function CsrRegistrationPage({ language, setLanguage }: { language: Language; setLanguage: (language: Language) => void }) {
+  const hi = language === 'hi';
+  const [form, setForm] = useState<Record<string, string>>({
+    entityType: '', legalName: '', ngoName: '', pan: '', registrationNumber: '', registrationDate: '',
+    state: '', district: '', address: '', website: '', contactName: '', designation: '', phone: '',
+    email: '', twelveA: '', eightyG: '', csr1: '', crn: '', darpan: '', trackRecord: '',
+    sectors: '', projectTitle: '', projectSummary: '', projectLocation: '', beneficiaries: '',
+    budget: '', duration: '', outcomes: '', pastWork: '', registrationDoc: '', panDoc: '',
+    taxDoc: '', csrDoc: '', auditDoc: '', proposalDoc: '', declaration: ''
+  });
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const update = (key: string, value: string) => setForm(current => ({ ...current, [key]: value }));
+  const labels: Record<string, string> = hi ? {
+    entityType:'संस्था का कानूनी प्रकार', legalName:'कानूनी पंजीकृत नाम', ngoName:'NGO / संस्था का सार्वजनिक नाम',
+    pan:'संस्था का PAN नंबर', registrationNumber:'संस्था पंजीकरण नंबर', registrationDate:'पंजीकरण की तारीख',
+    state:'राज्य', district:'जिला', address:'पूरा कार्यालय पता', website:'वेबसाइट / सोशल मीडिया लिंक',
+    contactName:'अधिकृत संपर्क व्यक्ति', designation:'पद / जिम्मेदारी', phone:'मोबाइल नंबर',
+    email:'ईमेल पता', twelveA:'12A / 12AB स्थिति या पंजीकरण विवरण', eightyG:'80G स्थिति या अनुमोदन विवरण',
+    csr1:'क्या CSR-1 दाखिल किया है?', crn:'CSR Registration Number (CRN)',
+    darpan:'NGO Darpan ID', trackRecord:'समान सामाजिक कार्य का अनुभव (वर्ष)',
+    sectors:'कार्य के क्षेत्र', projectTitle:'प्रस्तावित परियोजना का नाम',
+    projectSummary:'परियोजना का उद्देश्य और पूरा विवरण', projectLocation:'परियोजना का स्थान (गाँव / जिला / राज्य)',
+    beneficiaries:'कितने लोगों को लाभ होगा और कौन-सा समुदाय?', budget:'अनुमानित बजट (₹)',
+    duration:'परियोजना की अवधि', outcomes:'अपेक्षित परिणाम और सफलता कैसे मापेंगे?',
+    pastWork:'पहले किए गए कार्य / उपलब्धियाँ', registrationDoc:'पंजीकरण प्रमाणपत्र का सुरक्षित दस्तावेज़ लिंक',
+    panDoc:'PAN दस्तावेज़ लिंक', taxDoc:'12A/12AB और 80G दस्तावेज़ लिंक',
+    csrDoc:'CSR-1 प्रमाणपत्र / acknowledgement लिंक', auditDoc:'ऑडिट रिपोर्ट / वार्षिक रिपोर्ट लिंक',
+    proposalDoc:'विस्तृत परियोजना प्रस्ताव / बजट लिंक'
+  } : {
+    entityType:'Legal form of the organization', legalName:'Legal registered name', ngoName:'Public NGO / organization name',
+    pan:'Organization PAN', registrationNumber:'Registration number', registrationDate:'Date of registration',
+    state:'State', district:'District', address:'Full office address', website:'Website / social profile',
+    contactName:'Authorized contact person', designation:'Designation / role', phone:'Mobile number',
+    email:'Email address', twelveA:'12A / 12AB status or registration details', eightyG:'80G status or approval details',
+    csr1:'Have you filed CSR-1?', crn:'CSR Registration Number (CRN)',
+    darpan:'NGO Darpan ID', trackRecord:'Years of similar social-work experience',
+    sectors:'Areas of work', projectTitle:'Proposed project title',
+    projectSummary:'Project purpose and detailed description', projectLocation:'Project location (village / district / state)',
+    beneficiaries:'Who will benefit and how many people?', budget:'Estimated project budget (INR)',
+    duration:'Project duration', outcomes:'Expected outcomes and how will they be measured?',
+    pastWork:'Previous work / achievements', registrationDoc:'Secure link to registration certificate',
+    panDoc:'PAN document link', taxDoc:'12A/12AB and 80G document link',
+    csrDoc:'CSR-1 certificate / acknowledgement link', auditDoc:'Audit report / annual report link',
+    proposalDoc:'Detailed project proposal / budget link'
+  };
+  const requiredKeys = ['entityType','legalName','ngoName','pan','registrationNumber','state','district','contactName','phone','email','projectTitle','projectSummary','projectLocation','beneficiaries','budget','duration'];
+  const field = (key: string, type = 'text', required = requiredKeys.includes(key)) => <label key={key} style={{ display:'grid', gap:6, color:'#1e293b', fontWeight:650 }}>{labels[key]}{required ? ' *' : ''}<input required={required} type={type} maxLength={key === 'projectSummary' || key === 'pastWork' || key === 'outcomes' ? 5000 : 300} value={form[key]} onChange={e => update(key,e.target.value)} style={{ width:'100%', boxSizing:'border-box', padding:'12px 13px', border:'1px solid #cbd5e1', borderRadius:10, background:'#fff', color:'#0f172a', fontWeight:400 }}/></label>;
+  const area = (key: string, required = false) => <label key={key} style={{ display:'grid', gap:6, color:'#1e293b', fontWeight:650 }}>{labels[key]}{required ? ' *' : ''}<textarea required={required} rows={key === 'projectSummary' || key === 'outcomes' ? 5 : 3} maxLength={5000} value={form[key]} onChange={e => update(key,e.target.value)} style={{ width:'100%', boxSizing:'border-box', padding:12, border:'1px solid #cbd5e1', borderRadius:10, background:'#fff', color:'#0f172a', fontWeight:400, resize:'vertical' }}/></label>;
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); setError(''); setNotice('');
+    if (!firebaseConfigured || !db || !auth) { setError(hi ? 'Firebase अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।' : 'Firebase is not available. Please try again later.'); return; }
+    setSaving(true);
+    try {
+      let user = auth.currentUser;
+      if (!user) {
+        const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+        user = credential.user;
+      }
+      if (!user.email || !user.email_verified) throw new Error(hi ? 'कृपया सत्यापित Google ईमेल से लॉगिन करें।' : 'Please sign in with a verified Google email.');
+      const payload = Object.fromEntries(Object.entries(form).map(([key,value]) => [key, value.trim()]));
+      await addDoc(collection(db, 'csrApplications'), {
+        ...payload, ownerUid:user.uid, ownerEmail:user.email, status:'PENDING_REVIEW',
+        createdAt:serverTimestamp(), applicationType:'CSR_IMPLEMENTING_AGENCY'
+      });
+      setNotice(hi ? 'आपका CSR आवेदन समीक्षा के लिए जमा हो गया है। यह MCA CSR-1 फाइलिंग नहीं है।' : 'Your CSR application has been submitted for review. This is not an MCA CSR-1 filing.');
+      setForm(current => Object.fromEntries(Object.keys(current).map(key => [key, ''])));
+    } catch (e) { setError(e instanceof Error ? e.message : (hi ? 'आवेदन जमा नहीं हुआ।' : 'Application could not be submitted.')); }
+    finally { setSaving(false); }
+  };
+  const section = (title: string, children: React.ReactNode, note?: string) => <section style={{ background:'#fff', border:'1px solid #dbeafe', borderRadius:16, padding:'clamp(16px,2.5vw,24px)', marginBottom:18 }}><h2 style={{ margin:'0 0 8px', color:'#0f3b64', fontSize:20 }}>{title}</h2>{note && <p style={{ margin:'0 0 16px', color:'#64748b', lineHeight:1.65 }}>{note}</p>}<div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,260px),1fr))', gap:14 }}>{children}</div></section>;
+  return <div className="public-site">
+    <header className="public-header" style={{ background:'linear-gradient(120deg,#eff6ff,#ecfdf5)' }}>
+      <a className="public-brand" href="/" aria-label="All NGO Connect home"><span className="brand-mark"><Leaf size={23}/></span><span className="brand-name-stack"><span className="brand-name-banner"><span>All NGO</span><span>Connect</span></span><small>{hi ? 'मज़बूत समुदाय। बेहतर बदलाव।' : 'Stronger communities. Better impact.'}</small></span></a>
+      <nav className="public-nav"><a href="/ngo-list">{hi ? 'अपना NGO' : 'Your NGO'}</a><a href="/official-ngo-list">{hi ? 'NGO सूची' : 'NGO List'}</a></nav>
+      <div className="public-actions"><button className="language-button" onClick={() => setLanguage(hi ? 'en' : 'hi')}>{hi ? 'English' : 'हिन्दी'}</button><a className="outline-button" href="/csr-funding-for-ngos">{hi ? 'CSR जानकारी' : 'CSR Guide'}</a></div>
+    </header>
+    <main className="ngo-directory-main" style={{ maxWidth:1050 }}>
+      <a className="directory-back-link" href="/csr-funding-for-ngos"><ArrowLeft size={17}/>{hi ? 'CSR जानकारी पर वापस जाएँ' : 'Back to CSR guide'}</a>
+      <section className="ngo-directory-heading"><span className="public-kicker">ALL NGO CONNECT · CSR APPLICATION</span><h1>{hi ? 'CSR सहायता के लिए NGO आवेदन' : 'NGO Application for CSR Support'}</h1><p>{hi ? 'अपनी संस्था, कानूनी पात्रता और परियोजना की पूरी जानकारी भरें। सभी जरूरी दस्तावेज़ तैयार रखें।' : 'Share your organization, eligibility and project details. Keep relevant documents ready.'}</p></section>
+      <div style={{ padding:16, marginBottom:18, borderRadius:14, background:'#fff7ed', border:'1px solid #fed7aa', color:'#7c2d12', lineHeight:1.75 }}>
+        <strong>{hi ? 'महत्वपूर्ण जानकारी' : 'Important information'}</strong><p style={{ margin:'6px 0 0' }}>{hi ? 'यह All NGO Connect का प्रारंभिक आवेदन है, सरकारी CSR-1 फॉर्म नहीं। CSR-1 केवल पात्र संस्था MCA पोर्टल पर निर्धारित प्रक्रिया से दाखिल करती है। आवेदन जमा करने से CSR Registration Number, सरकारी मान्यता या CSR फंड की मंजूरी नहीं मिलती।' : 'This is an initial application to All NGO Connect, not the government CSR-1 form. Eligible entities file CSR-1 through the prescribed MCA process. Submitting this application does not provide a CSR Registration Number, government recognition or funding approval.'}</p>
+      </div>
+      <form onSubmit={submit}>
+        {section(hi ? '1. संस्था की जानकारी' : '1. Organization details', <>
+          <label style={{display:'grid',gap:6,fontWeight:650,color:'#1e293b'}}>{labels.entityType} *<select required value={form.entityType} onChange={e=>update('entityType',e.target.value)} style={{padding:12,border:'1px solid #cbd5e1',borderRadius:10,background:'#fff'}}><option value="">{hi?'चुनें':'Select'}</option>{['Section 8 Company','Registered Public Trust','Registered Society','Government-established entity','Statutory body','Other / Not sure'].map(x=><option key={x}>{x}</option>)}</select></label>
+          {field('legalName')}{field('ngoName')}{field('pan')}{field('registrationNumber')}{field('registrationDate','date',false)}{field('state')}{field('district')}{field('website','url',false)}{area('address',true)}
+        </>,hi?'पंजीकरण प्रमाणपत्र, ट्रस्ट डीड / मेमोरेंडम और संस्था PAN की जानकारी भरें।':'Enter details from the registration certificate, trust deed / memorandum and organization PAN.')}
+        {section(hi ? '2. संपर्क व्यक्ति' : '2. Contact person', <>{field('contactName')}{field('designation')}{field('phone','tel')}{field('email','email')}</>)}
+        {section(hi ? '3. CSR पात्रता और पंजीकरण' : '3. CSR eligibility and registrations', <>
+          {field('twelveA', 'text', false)}{field('eightyG','text',false)}
+          <label style={{display:'grid',gap:6,fontWeight:650,color:'#1e293b'}}>{labels.csr1}<select value={form.csr1} onChange={e=>update('csr1',e.target.value)} style={{padding:12,border:'1px solid #cbd5e1',borderRadius:10,background:'#fff'}}><option value="">{hi?'चुनें':'Select'}</option><option>Yes</option><option>No</option><option>In process</option><option>Not sure</option></select></label>
+          {field('crn','text',false)}{field('darpan','text',false)}{field('trackRecord','number',false)}
+        </>,hi?'CSR-1, CRN, कर-पंजीकरण और अनुभव की स्थिति सही-सही बताएँ। सभी संस्थाओं के लिए पात्रता समान नहीं होती।':'Provide accurate CSR-1, CRN, tax-registration and experience details. Eligibility conditions vary by entity type.')}
+        {section(hi ? '4. कार्यक्षेत्र और परियोजना प्रस्ताव' : '4. Focus areas and project proposal', <>
+          {area('sectors',true)}{field('projectTitle')}{area('projectSummary',true)}{field('projectLocation')}{field('beneficiaries')}{field('budget','number')}{field('duration')}{area('outcomes',true)}{area('pastWork',false)}
+        </>,hi?'परियोजना का उद्देश्य, लाभार्थी, स्थान, बजट और मापे जा सकने वाले परिणाम स्पष्ट लिखें।':'Describe the project purpose, beneficiaries, location, budget and measurable outcomes clearly.')}
+        {section(hi ? '5. दस्तावेज़ों के लिंक (वैकल्पिक)' : '5. Document links (optional)', <>
+          {field('registrationDoc','url',false)}{field('panDoc','url',false)}{field('taxDoc','url',false)}{field('csrDoc','url',false)}{field('auditDoc','url',false)}{field('proposalDoc','url',false)}
+        </>,hi?'दस्तावेज़ किसी सुरक्षित ड्राइव लिंक पर रखें और केवल अधिकृत व्यक्ति को देखने की अनुमति दें। अभी इस फ़ॉर्म में फ़ाइल अपलोड नहीं होता; यहाँ सुरक्षित लिंक दें।':'Store files in a secure drive and grant access only to authorized reviewers. This form does not upload files; provide secure links instead.')}
+        <section style={{background:'#f8fafc',border:'1px solid #cbd5e1',borderRadius:16,padding:20,marginBottom:18}}>
+          <label style={{display:'flex',gap:10,alignItems:'flex-start',lineHeight:1.65,color:'#334155'}}><input type="checkbox" required checked={form.declaration==='yes'} onChange={e=>update('declaration',e.target.checked?'yes':'')} style={{marginTop:5}}/><span>{hi?'मैं पुष्टि करता/करती हूँ कि दी गई जानकारी मेरी जानकारी के अनुसार सही है, संस्था की ओर से आवेदन करने का अधिकार है और समीक्षा के लिए जानकारी साझा करने की अनुमति है।':'I confirm that the information is accurate to the best of my knowledge, I am authorized to apply on behalf of the organization, and I consent to sharing these details for review.'} *</span></label>
+          <p style={{fontSize:13,color:'#64748b',lineHeight:1.7,marginBottom:0}}>{hi?'कृपया PAN, मोबाइल, ईमेल या दस्तावेज़ लिंक केवल तभी दें जब आपको उन्हें साझा करने का अधिकार हो। UPI PIN, OTP, पासवर्ड या बैंक लॉगिन विवरण कभी न दें।':'Share PAN, contact details and document links only when authorized. Never provide UPI PINs, OTPs, passwords or bank login credentials.'}</p>
+        </section>
+        {error && <p role="alert" style={{color:'#b91c1c',fontWeight:600}}>{error}</p>}
+        {notice && <p role="status" style={{padding:14,borderRadius:12,background:'#ecfdf5',color:'#166534',fontWeight:650}}>{notice}</p>}
+        <div style={{display:'flex',gap:12,flexWrap:'wrap',justifyContent:'flex-end',marginBottom:24}}><a className="outline-button" href="/csr-funding-for-ngos">{hi?'वापस जाएँ':'Go back'}</a><button className="primary-button" type="submit" disabled={saving}>{saving?(hi?'जमा हो रहा है…':'Submitting…'):(hi?'CSR आवेदन जमा करें':'Submit CSR application')} <ArrowUpRight size={17}/></button></div>
+      </form>
+      <section style={{...{background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:14,padding:18,lineHeight:1.75},marginBottom:24}}><strong>{hi?'आधिकारिक जानकारी':'Official information'}</strong><p style={{margin:'6px 0'}}>{hi?'MCA के CSR नियम और आधिकारिक CSR Exchange पोर्टल पर पात्रता तथा पंजीकरण की पुष्टि करें।':'Verify eligibility and registration on the MCA CSR rules and the official CSR Exchange portal.'}</p><a href="https://csrxchange.gov.in/Frontend/faq" target="_blank" rel="noreferrer">National CSR Exchange FAQs ↗</a> · <a href="https://www.mca.gov.in/" target="_blank" rel="noreferrer">MCA ↗</a></section>
+      <footer className="ngo-directory-footer">© 2026 All NGO Connect</footer>
+    </main>
+  </div>;
+}
+
 export default function App() {
   const [language, setLanguage] = useState<Language>(() => {
     try {
@@ -869,6 +985,7 @@ export default function App() {
     const routeMeta: Record<string, { title: string; description: string }> = {
       '/': { title: 'All NGO Connect | NGO Directory & Community Platform', description: 'Discover community organizations and learn how All NGO Connect helps NGOs organize their work, members, programs and reports.' },
       '/ngo-list': { title: 'NGO Directory | All NGO Connect', description: 'Explore NGOs listed on All NGO Connect and learn about their missions and community work.' },
+      '/csr-register': { title: (language === 'hi' ? 'CSR सहायता के लिए NGO आवेदन' : 'NGO Application for CSR Support') + ' | All NGO Connect', description: 'Submit organization, eligibility and project details for CSR application review.' },
       '/csr-funding-for-ngos': { title: (language === 'hi' ? 'NGO को CSR फंड कैसे मिल सकता है?' : 'How Can an NGO Seek CSR Funding?') + ' | All NGO Connect', description: 'CSR funding for NGOs in India: eligibility checks, project preparation, documents, company outreach and transparency.' },
       '/official-ngo-list': { title: 'Public NGO Resources | All NGO Connect', description: 'Browse public NGO resources. Listings do not by themselves confirm government recognition or endorsement.' },
       '/about': { title: 'About Us | All NGO Connect', description: 'Learn about All NGO Connect, a platform designed to help community organizations share information and organize their work.' },
@@ -1387,6 +1504,7 @@ export default function App() {
   };
   const pageTitle = nav.find(item => item.id === section)?.key ?? 'overview';
 
+  if (window.location.pathname === '/csr-register') return <CsrRegistrationPage language={language} setLanguage={setLanguage} />;
   if (window.location.pathname === '/csr-funding-for-ngos') return <CsrFundingArticlePage language={language} setLanguage={setLanguage} />;
   if (window.location.pathname.startsWith('/privacy-policy')) return <PrivacyPolicyPage language={language} setLanguage={setLanguage} />;
   if (window.location.pathname === '/about') return <PublicInfoPage language={language} setLanguage={setLanguage} page="about" />;
