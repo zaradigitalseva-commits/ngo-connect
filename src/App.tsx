@@ -1402,8 +1402,8 @@ export default function App() {
   }
   const publicNgoMatch = window.location.pathname.match(/^\/ngo\/([^/]+)\/?$/);
   if (publicNgoMatch) return <PublicNgoSite language={language} setLanguage={setLanguage} ngoId={decodeURIComponent(publicNgoMatch[1])} authUser={authUser} onLogin={loginAsSuperAdmin} />;
-  if (window.location.pathname.startsWith('/official-ngo-list')) return <PublicOfficialDirectory language={language} setLanguage={setLanguage} />;
-  if (window.location.pathname.startsWith('/ngo-list')) return <PublicNgoList language={language} setLanguage={setLanguage} />;
+  if (window.location.pathname.startsWith('/national-trust-directory')) return <PublicOfficialDirectory language={language} setLanguage={setLanguage} />;
+  if (window.location.pathname.startsWith('/official-ngo-list') || window.location.pathname.startsWith('/ngo-list')) return <PublicNgoList language={language} setLanguage={setLanguage} />;
   if (window.location.pathname.startsWith('/members')) return <MemberIDPortal authUser={authUser} onLogin={loginAsSuperAdmin} language={language} />;
   // The /ngo-admin link is for NGO owners. Platform Super Admins should land on the platform dashboard instead.
   if (window.location.pathname.startsWith('/ngo-admin') && !isSuperAdmin(authUser)) {
