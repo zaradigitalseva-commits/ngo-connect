@@ -325,6 +325,37 @@ service cloud.firestore {
       allow delete: if isSuperAdmin() || ownsNgo(resource.data.ngoId);
     }
 
+    // Private CSR support applications. Applicants can submit and read only their own records.
+    match /csrApplications/{applicationId} {
+      allow create: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly([
+          'entityType','legalName','ngoName','pan','registrationNumber','registrationDate',
+          'state','district','address','website','contactName','designation','phone','email',
+          'twelveA','eightyG','csr1','crn','darpan','trackRecord','sectors','projectTitle',
+          'projectSummary','projectLocation','beneficiaries','budget','duration','outcomes',
+          'pastWork','registrationDoc','panDoc','taxDoc','csrDoc','auditDoc','proposalDoc',
+          'declaration','ownerUid','ownerEmail','status','createdAt','applicationType'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && request.resource.data.status == 'PENDING_REVIEW'
+        && request.resource.data.applicationType == 'CSR_IMPLEMENTING_AGENCY'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.legalName is string
+        && request.resource.data.legalName.size() > 1
+        && request.resource.data.ngoName is string
+        && request.resource.data.projectTitle is string
+        && request.resource.data.projectTitle.size() > 1
+        && request.resource.data.projectSummary is string
+        && request.resource.data.projectSummary.size() <= 5000
+        && request.resource.data.phone is string
+        && request.resource.data.email is string;
+      allow read: if isSuperAdmin()
+        || (request.auth != null && resource.data.ownerUid == request.auth.uid);
+      allow update, delete: if isSuperAdmin();
+    }
+
     match /homepagePosts/{postId} {
       allow read: if true;
       allow create: if isSuperAdmin()
