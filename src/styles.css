@@ -3124,3 +3124,37 @@ input, select, textarea, button {
     border-top:1px solid rgba(148,163,184,.25);
   }
 }
+
+
+/* SITE-WIDE 2D BUTTON SYSTEM: retain each button's existing colors, remove 3D depth. */
+.public-site :is(button, a.primary-button, a.outline-button, a.hero-button, a[class*="button"], .public-state-toggle, .ngo-section-nav a, .nav-3d),
+.app-shell :is(button, a.primary-button, a.outline-button, a[class*="button"]) {
+  box-shadow: none !important;
+  transform: none !important;
+  text-shadow: none !important;
+  filter: none;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease !important;
+}
+.public-site :is(button, a.primary-button, a.outline-button, a.hero-button, a[class*="button"], .public-state-toggle, .ngo-section-nav a, .nav-3d):hover,
+.app-shell :is(button, a.primary-button, a.outline-button, a[class*="button"]):hover {
+  transform: none !important;
+  box-shadow: none !important;
+  filter: brightness(.96) !important;
+}
+.public-site :is(button, a.primary-button, a.outline-button, a.hero-button, a[class*="button"], .public-state-toggle, .ngo-section-nav a, .nav-3d):active,
+.app-shell :is(button, a.primary-button, a.outline-button, a[class*="button"]):active {
+  transform: none !important;
+  box-shadow: none !important;
+  filter: brightness(.92) !important;
+}
+.public-site :is(.public-state-toggle, .ngo-section-nav a, .nav-3d, [class*="3d-button"])::before,
+.app-shell [class*="3d-button"]::before {
+  display: none !important;
+  content: none !important;
+}
+.public-site :is(.public-state-toggle, .ngo-section-nav a, .nav-3d, [class*="3d-button"]),
+.app-shell [class*="3d-button"] {
+  box-shadow: none !important;
+  transform: none !important;
+  text-shadow: none !important;
+}
