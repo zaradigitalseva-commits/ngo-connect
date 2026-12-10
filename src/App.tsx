@@ -366,12 +366,59 @@ function PublicNgoList({ language, setLanguage }: { language: Language; setLangu
   </div>;
 }
 
+const LEGACY_CSR_HOMEPAGE_POST_EN = `🌟 **NGOs and CSR: How can organizations access funding for social work?** 🇮🇳
+
+Across India, many NGOs work in education, healthcare, women’s empowerment, support for people in need, environmental protection and rural development. One of the biggest challenges for many organizations is arranging funds for their social initiatives.
+
+Here are some important points about NGOs and CSR.
+
+### 🤝 What is an NGO?
+NGO stands for Non-Governmental Organization. It is a non-governmental organization that works for social, educational, healthcare, environmental or other public-welfare purposes.
+
+### 🏢 What is CSR?
+CSR stands for **Corporate Social Responsibility**. Under applicable laws and rules, eligible companies contribute to activities that support social development.
+
+### 💰 What kinds of work may receive CSR funding?
+✅ Education for children from low-income and underserved communities
+✅ Health camps and medical assistance
+✅ Women’s empowerment and skills training
+✅ Rural development and sanitation
+✅ Environmental protection
+✅ Support for persons with disabilities and communities in need
+
+### 📋 How should an NGO prepare to seek CSR funding?
+🔹 Keep the organization’s registration and legal documents organized.
+🔹 Prepare a clear description of the organization’s objectives and work.
+🔹 Maintain project proposals, budgets and beneficiary information.
+🔹 Keep transparent income and expenditure records and required audit documents.
+🔹 Check applicable eligibility and registration requirements such as CSR-1, 12A and 80G.
+🔹 Contact companies’ CSR departments and submit a proposal for the project.
+
+**Please note:** CSR funding is not automatically available to every NGO. Decisions depend on eligibility, the organization’s legal status, applicable rules and the company’s priorities.
+
+🌐 **All NGO Connect — an initiative to connect NGOs and encourage positive social change.**
+
+Share your organization’s information, connect with other organizations and learn about opportunities to support community work.
+
+🔗 Website: https://ngo-connect-jet.vercel.app/
+
+❤️ *Stronger communities. Better impact.*
+
+#NGO #CSR #CSRFunding #NGOIndia #SocialWork #NGOConnect #CommunityService #Education #Healthcare #RuralDevelopment`;
+
+function getHomepagePostText(post: { text: string; textEn?: string }, hi: boolean) {
+  if (hi) return post.text;
+  if (post.textEn?.trim()) return post.textEn;
+  if (post.text.trim().startsWith('🌟 **NGO और CSR क्या है?')) return LEGACY_CSR_HOMEPAGE_POST_EN;
+  return 'This post is currently available in Hindi only.';
+}
+
 function PublicHome({ language, setLanguage, authUser, onLogin, onLogout, authError }: PublicHomeProps) {
   const hi = language === 'hi';
-  const [homepagePosts, setHomepagePosts] = useState<Array<{ id: string; text: string; imageData?: string; createdAt?: any }>>([]);
+  const [homepagePosts, setHomepagePosts] = useState<Array<{ id: string; text: string; textEn?: string; imageData?: string; createdAt?: any }>>([]);
   useEffect(() => {
     const unsubscribe = onSnapshot(firestoreQuery(collection(db, 'homepagePosts')), snapshot => {
-      const posts = snapshot.docs.map(item => ({ id: item.id, text: String(item.data().text || ''), imageData: String(item.data().imageData || ''), createdAt: item.data().createdAt }));
+      const posts = snapshot.docs.map(item => ({ id: item.id, text: String(item.data().text || ''), textEn: String(item.data().textEn || ''), imageData: String(item.data().imageData || ''), createdAt: item.data().createdAt }));
       posts.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
       setHomepagePosts(posts);
     }, () => setHomepagePosts([]));
@@ -562,7 +609,7 @@ function PublicHome({ language, setLanguage, authUser, onLogin, onLogout, authEr
       <section className="homepage-posts">
         {homepagePosts.map(post => <article className="homepage-post-card" key={post.id}>
           {post.imageData && <img className="homepage-post-image" src={post.imageData} alt="" loading="lazy" />}
-          <div className="homepage-post-text">{post.text}</div>
+          <div className="homepage-post-text">{getHomepagePostText(post, hi)}</div>
         </article>)}
       </section>
       <section aria-labelledby="platform-intro-title" style={{ maxWidth: 1180, margin: '28px auto', padding: 'clamp(18px,3vw,32px)', boxSizing: 'border-box', width: 'calc(100% - 28px)', borderRadius: 22, background: 'linear-gradient(135deg,#f0f9ff,#f0fdf4)', border: '1px solid #bfdbfe', boxShadow: '0 12px 30px rgba(30,64,175,.08)' }}>
@@ -776,7 +823,18 @@ function CsrFundingArticlePage({ language, setLanguage }: { language: Language; 
 }
 
 export default function App() {
-  const [language, setLanguage] = useState<Language>('hi');
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      const saved = window.localStorage.getItem('ngo-connect-language');
+      return saved === 'en' ? 'en' : 'hi';
+    } catch {
+      return 'hi';
+    }
+  });
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try { window.localStorage.setItem('ngo-connect-language', language); } catch { /* Storage may be unavailable. */ }
+  }, [language]);
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [authError, setAuthError] = useState('');
 
@@ -786,7 +844,7 @@ export default function App() {
     const routeMeta: Record<string, { title: string; description: string }> = {
       '/': { title: 'All NGO Connect | NGO Directory & Community Platform', description: 'Discover community organizations and learn how All NGO Connect helps NGOs organize their work, members, programs and reports.' },
       '/ngo-list': { title: 'NGO Directory | All NGO Connect', description: 'Explore NGOs listed on All NGO Connect and learn about their missions and community work.' },
-      '/csr-funding-for-ngos': { title: 'NGO को CSR फंड कैसे मिल सकता है? | All NGO Connect', description: 'CSR funding for NGOs in India: eligibility checks, project preparation, documents, company outreach and transparency.' },
+      '/csr-funding-for-ngos': { title: (language === 'hi' ? 'NGO को CSR फंड कैसे मिल सकता है?' : 'How Can an NGO Seek CSR Funding?') + ' | All NGO Connect', description: 'CSR funding for NGOs in India: eligibility checks, project preparation, documents, company outreach and transparency.' },
       '/official-ngo-list': { title: 'Public NGO Resources | All NGO Connect', description: 'Browse public NGO resources. Listings do not by themselves confirm government recognition or endorsement.' },
       '/about': { title: 'About Us | All NGO Connect', description: 'Learn about All NGO Connect, a platform designed to help community organizations share information and organize their work.' },
       '/services': { title: 'Our Services | All NGO Connect', description: 'Explore All NGO Connect features for NGO profiles, member management, donations, programs and reports.' },
@@ -799,7 +857,7 @@ export default function App() {
     };
     const meta = routeMeta[path] || (path.startsWith('/ngo/') ? { title: 'NGO Profile | All NGO Connect', description: 'View NGO profile information shared on All NGO Connect. Contact the organization to verify details before making decisions.' } : { title: 'All NGO Connect', description: 'All NGO Connect helps community organizations share information and organize their work.' });
     document.title = meta.title;
-    document.documentElement.lang = 'hi';
+    document.documentElement.lang = language;
     const setMeta = (selector: string, attribute: string, value: string) => {
       let element = document.head.querySelector(selector) as HTMLMetaElement | null;
       if (!element) {
@@ -829,7 +887,7 @@ export default function App() {
     } else if (canonical) {
       canonical.remove();
     }
-  }, []);
+  }, [language]);
 
   // One-time, admin-only privacy cleanup for legacy public NGO documents.
   // Preserve/restore ownerUid before removing old public contact and payment-form fields.
@@ -957,8 +1015,9 @@ export default function App() {
   const [tickerColor, setTickerColor] = useState('rainbow');
   const [tickerBusy, setTickerBusy] = useState(false);
   const [tickerMessage, setTickerMessage] = useState('');
-  const [homepagePosts, setHomepagePosts] = useState<Array<{ id: string; text: string; imageData?: string }>>([]);
+  const [homepagePosts, setHomepagePosts] = useState<Array<{ id: string; text: string; textEn?: string; imageData?: string }>>([]);
   const [homepagePostText, setHomepagePostText] = useState('');
+  const [homepagePostTextEn, setHomepagePostTextEn] = useState('');
   const [homepagePostImage, setHomepagePostImage] = useState('');
   const [homepagePostBusy, setHomepagePostBusy] = useState(false);
   const [homepagePostMessage, setHomepagePostMessage] = useState('');
@@ -1258,17 +1317,17 @@ export default function App() {
   useEffect(() => {
     if (!authUser || !isSuperAdmin(authUser) || section !== 'overview' || !firebaseConfigured) return;
     const unsubscribe = onSnapshot(collection(db, 'homepagePosts'), snapshot => {
-      setHomepagePosts(snapshot.docs.map(item => ({ id: item.id, text: String(item.data().text || ''), imageData: String(item.data().imageData || '') })));
+      setHomepagePosts(snapshot.docs.map(item => ({ id: item.id, text: String(item.data().text || ''), textEn: String(item.data().textEn || ''), imageData: String(item.data().imageData || '') })));
     }, error => setHomepagePostMessage('पोस्ट लोड नहीं हुई: ' + error.message));
     return unsubscribe;
   }, [authUser, section]);
   const saveHomepagePost = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!authUser || !isSuperAdmin(authUser) || !homepagePostText.trim()) return;
+    if (!authUser || !isSuperAdmin(authUser) || !homepagePostText.trim() || !homepagePostTextEn.trim()) return;
     setHomepagePostBusy(true); setHomepagePostMessage('');
     try {
-      await addDoc(collection(db, 'homepagePosts'), { text: homepagePostText.trim().slice(0, 3000), imageData: homepagePostImage, createdAt: serverTimestamp(), createdBy: authUser.email || '' });
-      setHomepagePostText(''); setHomepagePostImage('');
+      await addDoc(collection(db, 'homepagePosts'), { text: homepagePostText.trim().slice(0, 3000), textEn: homepagePostTextEn.trim().slice(0, 3000), imageData: homepagePostImage, createdAt: serverTimestamp(), createdBy: authUser.email || '' });
+      setHomepagePostText(''); setHomepagePostTextEn(''); setHomepagePostImage('');
       setHomepagePostMessage('पोस्ट होम पेज पर प्रकाशित हो गई।');
     } catch (error) { setHomepagePostMessage(error instanceof Error ? error.message : 'पोस्ट सेव नहीं हुई। Firestore Rules जाँचें।'); }
     finally { setHomepagePostBusy(false); }
@@ -1365,13 +1424,14 @@ export default function App() {
           <section className="ticker-admin-panel" style={{ marginBottom: 22 }}>
             <div className="ticker-admin-heading"><div><span className="modal-eyebrow">HOMEPAGE POSTS</span><h2>{t.homePostsTitle}</h2><p>{t.homePostsHelp}</p></div></div>
             <form className="ticker-admin-form" onSubmit={saveHomepagePost} style={{ display: 'grid', gap: 12 }}>
-              <label>{t.postText}<textarea value={homepagePostText} onChange={event => setHomepagePostText(event.target.value)} maxLength={3000} rows={4} placeholder={t.postPlaceholder} required /></label>
+              <label>{t.postText} (हिन्दी)<textarea value={homepagePostText} onChange={event => setHomepagePostText(event.target.value)} maxLength={3000} rows={4} placeholder={t.postPlaceholder} required /></label>
+              <label>{t.postText} (English)<textarea value={homepagePostTextEn} onChange={event => setHomepagePostTextEn(event.target.value)} maxLength={3000} rows={4} placeholder="Write the English version of this post…" required /></label>
               <label>{t.addImage}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={async event => { const file = event.currentTarget.files?.[0]; if (!file) return; try { setHomepagePostImage(await compressDashboardImage(file, 150000)); setHomepagePostMessage(copy[language].imageReady); } catch (error) { setHomepagePostMessage(error instanceof Error ? error.message : copy[language].imageNotReady); } }} /></label>
               {homepagePostImage && <img src={homepagePostImage} alt={t.postPreview} style={{ maxWidth: 320, maxHeight: 220, objectFit: 'contain', borderRadius: 12, background: '#fff' }} />}
-              <button type="submit" className="primary-button" disabled={homepagePostBusy || !homepagePostText.trim()}>{homepagePostBusy ? t.posting : t.publishPost} <Plus size={16}/></button>
+              <button type="submit" className="primary-button" disabled={homepagePostBusy || !homepagePostText.trim() || !homepagePostTextEn.trim()}>{homepagePostBusy ? t.posting : t.publishPost} <Plus size={16}/></button>
             </form>
             {homepagePostMessage && <p className="ticker-admin-message" role="status">{homepagePostMessage}</p>}
-            <div className="ticker-admin-list">{homepagePosts.length ? homepagePosts.map(item => <div className="ticker-admin-row" key={item.id}><p>{item.text}</p>{item.imageData && <img src={item.imageData} alt="" style={{ width: 70, height: 50, objectFit: 'cover', borderRadius: 8 }} />}<button type="button" className="icon-button" onClick={() => void deleteHomepagePost(item)} aria-label={t.deletePost}><Trash2 size={17}/></button></div>) : <p className="ticker-admin-empty">अभी कोई होम पेज पोस्ट नहीं है।</p>}</div>
+            <div className="ticker-admin-list">{homepagePosts.length ? homepagePosts.map(item => <div className="ticker-admin-row" key={item.id}><p>{language === 'hi' ? item.text : (item.textEn || 'English version not added yet.')}</p>{item.imageData && <img src={item.imageData} alt="" style={{ width: 70, height: 50, objectFit: 'cover', borderRadius: 8 }} />}<button type="button" className="icon-button" onClick={() => void deleteHomepagePost(item)} aria-label={t.deletePost}><Trash2 size={17}/></button></div>) : <p className="ticker-admin-empty">अभी कोई होम पेज पोस्ट नहीं है।</p>}</div>
           </section>
           <section className="ticker-admin-panel">
             <div className="ticker-admin-heading"><div><span className="modal-eyebrow">HOMEPAGE MESSAGE BAR</span><h2>{t.messageBarTitle}</h2><p>{t.messageBarHelp}</p></div></div>
